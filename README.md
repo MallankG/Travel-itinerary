@@ -1,128 +1,71 @@
 # Travel Itinerary App
 
-A modern travel itinerary application built with React that helps users plan and manage their trips. The app features a sleek UI with both light and dark modes, trip details, flight information, hotel bookings, and activity scheduling.
+A mobile-style travel itinerary screen built with React: plan a trip, then see its flight, hotels and day-by-day activities, in light or dark mode.
 
-![Travel App Screenshot](/placeholder.svg?height=400&width=800)
+This is a front-end prototype. All trip data is sample data (a 5-day Delhi to Tokyo trip), and the Google sign-in, map and weather parts are mock UI that does not call real services yet.
 
-## Project Overview
+## What it does
 
-This travel app provides a comprehensive solution for travelers to:
-- Plan new trips with destination and duration details
-- View upcoming trip information
-- Track flight details
-- Manage hotel bookings
-- Schedule and organize daily activities
-- View weather information for destinations
-- Access location maps for hotels and activities
+- Onboarding form: pick a destination, trip length and who you travel with (light and dark versions).
+- Trip view: trip card, flight card, hotel list and an activity calendar for each day.
+- Detail pane: tap a trip, flight, hotel or activity to open more details next to the main view (side by side on wide screens, stacked on phones).
+- Theme switch between light and dark mode.
+- A small "screen selector" at the bottom to jump between screens for demos.
 
-The application features multiple screens including an onboarding flow and a detailed trip view with expandable detail panes.
+## Stack
 
-## Project Structure
+- React 19, written as plain JSX components in `src/`
+- Next.js 15 as the runner: `app/page.tsx` just renders `src/App.jsx`
+- Plain CSS (`src/styles/global.css`) with CSS variables for the two themes
+- React Context for shared state
 
-The project has been refactored to use a standard React structure, removing Next.js dependencies:
+## Setup and run
 
-```
-travel-app/
-├── public/                   # Static assets
-│   ├── index.html            # HTML entry point
-│   └── manifest.json         # Web app manifest
-├── src/                      # Source code
-│   ├── App.jsx               # Main application component
-│   ├── index.jsx             # React entry point
-│   ├── components/           # React components
-│   │   ├── integrations/     # Third-party integration components
-│   │   │   ├── GoogleAuthButton.jsx
-│   │   │   ├── MapView.jsx
-│   │   │   └── WeatherWidget.jsx
-│   │   ├── layout/           # Layout components
-│   │   │   ├── StatusBar.jsx
-│   │   │   └── BottomNavigation.jsx
-│   │   ├── screens/          # Main screen components
-│   │   │   ├── DetailPaneScreen.jsx
-│   │   │   ├── OnboardingScreen.jsx
-│   │   │   └── TripViewScreen.jsx
-│   │   └── ui/               # Reusable UI components
-│   │       ├── ActivityCalendar.jsx
-│   │       ├── ActivityList.jsx
-│   │       ├── Button.jsx
-│   │       ├── FlightCard.jsx
-│   │       ├── HotelList.jsx
-│   │       ├── Input.jsx
-│   │       ├── Select.jsx
-│   │       ├── TravelCompanionSelector.jsx
-│   │       ├── TripCard.jsx
-│   │       └── UserHeader.jsx
-│   ├── contexts/             # React context providers
-│   │   ├── AppContext.jsx    # Application state management
-│   │   └── ThemeContext.jsx  # Theme management
-│   └── styles/               # Stylesheets
-│       └── global.css        # Global styles
-└── README.md                 # Project documentation
+```bash
+npm install      # or: pnpm install (a pnpm-lock.yaml is included)
+npm run dev      # http://localhost:3000
 ```
 
-## Component Hierarchy
+Other scripts from `package.json`: `npm run build`, `npm start`, `npm run lint`.
 
-The application follows a hierarchical component structure:
+No environment variables are needed.
 
-1. **Root Level**
-   - `App.jsx` - Main application component that manages screen navigation
-   - `ThemeProvider` - Context provider for theme management
-   - `AppProvider` - Context provider for global state
+## Project structure
 
-2. **Screen Components**
-   - `OnboardingScreen` - User onboarding flow with form validation
-   - `TripViewScreen` - Main trip dashboard showing trip details, flights, hotels, and activities
-   - `DetailPaneScreen` - Expandable detail view for trips, flights, hotels, and activities
+```
+app/
+  layout.tsx            loads src/styles/global.css
+  page.tsx              renders <App />
+src/
+  App.jsx               picks the screen and opens the detail pane
+  contexts/
+    AppContext.jsx      shared state and the sample trip data
+    ThemeContext.jsx    light/dark theme
+  components/
+    screens/            OnboardingScreen, TripViewScreen, DetailPaneScreen
+    layout/             StatusBar, BottomNavigation
+    ui/                 TripCard, FlightCard, HotelList, ActivityCalendar, ActivityList,
+                        Button, Input, Select, TravelCompanionSelector, UserHeader
+    integrations/       GoogleAuthButton, MapView, WeatherWidget (mock UI)
+  styles/global.css
+public/placeholder.svg  placeholder image used by the cards
+```
 
-3. **Layout Components**
-   - `StatusBar` - Mobile status bar display
-   - `BottomNavigation` - Navigation tabs for app sections
+## How state works
 
-4. **UI Components**
-   - Trip-related: `TripCard`
-   - Flight-related: `FlightCard`
-   - Hotel-related: `HotelList`
-   - Activity-related: `ActivityCalendar`, `ActivityList`
-   - Form elements: `Input`, `Select`, `Button`, `TravelCompanionSelector`
-   - User interface: `UserHeader`
+- `ThemeContext` holds the current theme (light or dark) and a toggle.
+- `AppContext` holds app-wide data: sign-in status, travel preferences, the active tab, the user, and the trip, flight, hotel and activity data.
+- Each component keeps its own small UI state, like which item is selected, whether the detail pane is open, and form values.
 
-5. **Integration Components**
-   - `GoogleAuthButton` - Authentication with Google
-   - `WeatherWidget` - Weather information display
-   - `MapView` - Map integration
+## Responsive detail pane
 
-## State Management
-
-The application uses React Context API for state management:
-
-- `ThemeContext` provides theme state (light/dark) and toggle functionality
-- `AppContext` provides global state for:
-  - User authentication status
-  - Travel preferences (destination, duration, companions)
-  - Active navigation tab
-  - Trip, flight, hotel, and activity data
-  - User data
-
-Local state is used within components for UI-specific state:
-- Screen navigation in the main App component
-- Detail pane visibility
-- Selected items for detailed view
-- Form input values and validation
-
-## Development Challenges & Solutions
-
-### 1. Responsive Layout with Detail Pane
-
-**Challenge**: Implementing a responsive layout that could show both the main trip view and a detail pane side-by-side on larger screens, while stacking them on mobile devices.
-
-**Solution**: Used CSS flexbox and media queries to create a responsive layout that adapts to different screen sizes. The detail pane appears side-by-side on desktop and stacks on mobile.
+The main view and the detail pane sit in one flex container. On wide screens they show side by side; a media query stacks them on phones.
 
 ```jsx
 <div className="screen-container">
   <div className={`trip-view-container ${showDetailPane ? "with-detail-pane" : ""}`}>
     <TripViewScreen onItemClick={handleItemClick} />
   </div>
-
   {showDetailPane && (
     <div className="detail-pane-container">
       <DetailPaneScreen
@@ -134,3 +77,19 @@ Local state is used within components for UI-specific state:
     </div>
   )}
 </div>
+```
+
+## Why
+
+Most trip plans end up spread over emails, booking apps and notes. I wanted to design one clean screen that shows the whole trip, flight, hotels and daily plan together, and works well on a phone.
+
+## What I learned
+
+- Sharing state across many components with React Context instead of passing props down every level.
+- Building light and dark themes with CSS variables and a theme context.
+- Making a list and detail layout that goes side by side on desktop and stacks on mobile with flexbox and media queries.
+- Splitting a UI into screens, layout parts and small reusable components.
+
+## License
+
+MIT License with Claude Restriction. See [LICENSE](LICENSE).
